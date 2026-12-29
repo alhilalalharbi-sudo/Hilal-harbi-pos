@@ -186,7 +186,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 10px;
-      max-height: 410px;
+      max-height: 360px;
       overflow-y: auto;
       padding: 2px;
     }
@@ -212,6 +212,13 @@
     .pos-item-name { font-weight: 800; font-size: 14px; line-height: 1.35; }
     .pos-item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
     .pos-item-price { font-weight: 800; color: var(--primary); font-size: 15px; }
+
+    .pos-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
 
     .summary-strip {
       display: grid;
@@ -453,14 +460,14 @@
         <!-- POS -->
         <section class="section" id="sec-pos">
           <div class="pos-layout">
-            <!-- Left: Quick Catalog + Search -->
+            <!-- Left: Add Product to Invoice + Print Button Directly Below -->
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <h3 style="margin:0;">المواد المتوفرة (اضغط للإضافة المباشرة)</h3>
+                <h3 style="margin:0;">إضافة منتج إلى الفاتورة</h3>
                 <button type="button" class="btn btn-outline btn-sm" id="pos-low-filter-btn">⚠️ النواقص فقط</button>
               </div>
               <div class="pos-toolbar">
-                <input type="search" id="pos-search" placeholder="🔍 ابحث باسم المادة..." autocomplete="off" />
+                <input type="search" id="pos-search" placeholder="🔍 ابحث باسم المنتج..." autocomplete="off" />
               </div>
               <div class="pos-catalog" id="pos-catalog"></div>
 
@@ -477,9 +484,14 @@
                   <button type="button" class="btn btn-primary" id="pos-add-btn" style="width:100%;">➕ إضافة</button>
                 </div>
               </div>
+
+              <div class="pos-actions-row">
+                <button type="button" class="btn btn-success" id="pos-print-btn" style="flex:1; padding:12px;">🖨️ طباعة الفاتورة</button>
+                <button type="button" class="btn btn-outline" id="pos-clear-btn">تفريغ</button>
+              </div>
             </div>
 
-            <!-- Right: Live Invoice Summary + Payment -->
+            <!-- Right: Invoice & Payment Details -->
             <div class="card">
               <h3>بيانات الفاتورة والدفع</h3>
               <div class="form-row">
@@ -524,11 +536,6 @@
                   <strong id="pos-rem-view" style="color:var(--danger);">0</strong>
                 </div>
               </div>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-success" id="pos-print-btn" style="flex:1; padding:12px;">🖨️ إتمام وطباعة الفاتورة</button>
-                <button type="button" class="btn btn-outline" id="pos-clear-btn">تفريغ</button>
-              </div>
             </div>
           </div>
 
@@ -538,7 +545,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>المادة</th>
+                    <th>المنتج</th>
                     <th>العدد</th>
                     <th>سعر الوحدة</th>
                     <th>المجموع</th>
@@ -1060,7 +1067,7 @@
             <td><button type="button" class="btn btn-danger btn-sm" onclick="removeCart(${idx})">✕</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">الفاتورة فارغة — اضغط على أي مادة لإضافتها</td></tr>';
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">الفاتورة فارغة — اضغط على أي منتج لإضافته</td></tr>';
 
       if (document.getElementById('pos-type').value === 'cash') {
         document.getElementById('pos-paid').value = String(total);
@@ -1105,7 +1112,7 @@
     }
 
     document.getElementById('pos-print-btn').addEventListener('click', () => {
-      if (!cart.length) return toast('أضف مواداً إلى الفاتورة أولاً');
+      if (!cart.length) return toast('أضف منتجات إلى الفاتورة أولاً');
       const type = document.getElementById('pos-type').value;
       const customer = document.getElementById('pos-customer').value.trim() || 'زبون نقدي';
       const paidInput = Number(document.getElementById('pos-paid').value || 0);
@@ -1460,7 +1467,7 @@
       const rows = (sale.lines || []).map(l => `<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty * l.price)}</td></tr>`).join('');
       showPrintModal('فاتورة ' + sale.id,
         docHeader('فاتورة مبيعات', `رقم: ${sale.id} | الزبون: ${esc(sale.customer)}`) +
-        `<table><thead><tr><th>المادة</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
+        `<table><thead><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
          <p style="margin-top:14px;"><strong>الإجمالي:</strong> ${fmt(sale.total)} | <strong>المدفوع:</strong> ${fmt(sale.paid)} | <strong>المتبقي:</strong> ${fmt(sale.remaining)}</p>`
       );
     }
