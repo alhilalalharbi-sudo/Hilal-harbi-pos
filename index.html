@@ -643,17 +643,9 @@
   <script>
     const PIN_CODE = '7071';
     const STORAGE_KEY = 'hilal_harbi_pos_v1';
-    const SESSION_KEY = 'hilal_harbi_unlocked';
+    const RESET_ONCE_KEY = 'hilal_harbi_reset_v2';
 
-    const defaultState = {
-      items: [
-        { id: 1, name: 'بسكويت سادة كرتون', qty: 40, cost: 18, price: 24, min: 8 },
-        { id: 2, name: 'رز مصري 25 كغ', qty: 25, cost: 30, price: 38, min: 6 },
-        { id: 3, name: 'زيت نباتي 18 لتر', qty: 4, cost: 42, price: 50, min: 5 }
-      ],
-      sales: [],
-      debts: []
-    };
+    const emptyState = { items: [], sales: [], debts: [] };
 
     let state = loadState();
     let cart = [];
@@ -663,8 +655,13 @@
 
     function loadState() {
       try {
+        if (!localStorage.getItem(RESET_ONCE_KEY)) {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.setItem(RESET_ONCE_KEY, '1');
+          return { items: [], sales: [], debts: [] };
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return { items: [], sales: [], debts: [] };
         const parsed = JSON.parse(raw);
         return {
           items: Array.isArray(parsed.items) ? parsed.items : [],
@@ -672,7 +669,7 @@
           debts: Array.isArray(parsed.debts) ? parsed.debts : []
         };
       } catch {
-        return structuredClone(defaultState);
+        return { items: [], sales: [], debts: [] };
       }
     }
 
@@ -692,14 +689,21 @@
       return Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
     }
 
-    // Lock Screen Logic
+    // Lock Screen Logic (always required on entry/exit)
+    function lockApp() {
+      document.getElementById('pin-input').value = '';
+      document.getElementById('lock-error').textContent = '';
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('lock-screen').style.display = 'flex';
+    }
+
     function unlockApp() {
       const input = document.getElementById('pin-input');
       const err = document.getElementById('lock-error');
       const card = document.getElementById('lock-card');
       if (input.value.trim() === PIN_CODE) {
-        sessionStorage.setItem(SESSION_KEY, '1');
         err.textContent = '';
+        input.value = '';
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('app').style.display = 'block';
         renderAll();
@@ -720,17 +724,12 @@
       const inp = document.getElementById('pin-input');
       inp.type = inp.type === 'password' ? 'text' : 'password';
     });
-    document.getElementById('lock-btn').addEventListener('click', () => {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById('pin-input').value = '';
-      document.getElementById('app').style.display = 'none';
-      document.getElementById('lock-screen').style.display = 'flex';
-    });
+    document.getElementById('lock-btn').addEventListener('click', lockApp);
 
-    if (sessionStorage.getItem(SESSION_KEY) === '1') {
-      document.getElementById('lock-screen').style.display = 'none';
-      document.getElementById('app').style.display = 'block';
-    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) lockApp();
+    });
+    window.addEventListener('pagehide', lockApp);
 
     // Navigation
     const pageTitles = {
