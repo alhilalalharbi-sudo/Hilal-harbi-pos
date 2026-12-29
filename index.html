@@ -168,7 +168,6 @@
     .grid { display: grid; gap: 16px; }
     .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-    .pos-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -179,64 +178,6 @@
     .card h3 { margin: 0 0 12px; font-size: 16px; }
     .kpi-label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
     .kpi-val { font-size: 24px; font-weight: 800; }
-
-    /* POS Catalog Cards */
-    .pos-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .pos-catalog {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding: 2px;
-    }
-    .pos-item-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--surface-2);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      transition: 0.15s;
-      text-align: right;
-    }
-    .pos-item-card:hover:not(.disabled) {
-      border-color: var(--primary);
-      background: #f0fdfa;
-      transform: translateY(-1px);
-    }
-    .pos-item-card.disabled { opacity: 0.55; cursor: not-allowed; }
-    .pos-item-name { font-weight: 800; font-size: 14px; line-height: 1.35; }
-    .pos-item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
-    .pos-item-price { font-weight: 800; color: var(--primary); font-size: 15px; }
-
-    .pos-actions-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 12px 0;
-    }
-    .summary-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-    }
-    .summary-box small { display: block; color: var(--muted); font-size: 12px; }
-    .summary-box strong { font-size: 18px; }
-
-    .qty-ctrl { display: inline-flex; align-items: center; gap: 4px; }
-    .qty-ctrl input { width: 64px; padding: 4px 6px; text-align: center; font-size: 13px; }
 
     /* Controls */
     .btn {
@@ -365,10 +306,6 @@
       margin-bottom: 16px;
     }
 
-    @media (max-width: 1024px) {
-      .pos-layout { grid-template-columns: 1fr; }
-    }
-
     @media (max-width: 900px) {
       .sidebar {
         position: fixed;
@@ -459,39 +396,23 @@
 
         <!-- POS -->
         <section class="section" id="sec-pos">
-          <div class="pos-layout">
-            <!-- Left: Add Product to Invoice + Print Button Directly Below -->
+          <div class="grid grid-2">
             <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <h3 style="margin:0;">إضافة منتج إلى الفاتورة</h3>
-                <button type="button" class="btn btn-outline btn-sm" id="pos-low-filter-btn">⚠️ النواقص فقط</button>
-              </div>
-              <div class="pos-toolbar">
-                <input type="search" id="pos-search" placeholder="🔍 ابحث باسم المنتج..." autocomplete="off" />
-              </div>
-              <div class="pos-catalog" id="pos-catalog"></div>
-
-              <div class="form-row" style="margin-top:14px; margin-bottom:0;">
+              <h3>إضافة منتج إلى الفاتورة</h3>
+              <div class="form-row">
                 <div>
-                  <label>أو اختر من القائمة</label>
+                  <label>بحث واختيار المادة</label>
+                  <input type="search" id="pos-search" placeholder="اكتب اسم المادة للبحث..." autocomplete="off" style="margin-bottom:6px;" />
                   <select id="pos-item"></select>
                 </div>
                 <div>
                   <label>العدد / الكمية</label>
                   <input type="number" id="pos-qty" min="1" value="1" />
                 </div>
-                <div style="display:flex; align-items:flex-end;">
-                  <button type="button" class="btn btn-primary" id="pos-add-btn" style="width:100%;">➕ إضافة</button>
-                </div>
               </div>
-
-              <div class="pos-actions-row">
-                <button type="button" class="btn btn-success" id="pos-print-btn" style="flex:1; padding:12px;">🖨️ طباعة الفاتورة</button>
-                <button type="button" class="btn btn-outline" id="pos-clear-btn">تفريغ</button>
-              </div>
+              <button class="btn btn-primary" id="pos-add-btn">➕ إضافة للفاتورة</button>
             </div>
 
-            <!-- Right: Invoice & Payment Details -->
             <div class="card">
               <h3>بيانات الفاتورة والدفع</h3>
               <div class="form-row">
@@ -510,31 +431,20 @@
               <div class="form-row">
                 <div>
                   <label>المدفوع الآن</label>
-                  <input type="number" id="pos-paid" min="0" step="0.01" value="0" />
+                  <input type="number" id="pos-paid" min="0" value="0" />
                 </div>
                 <div>
                   <label>ملاحظات</label>
                   <input type="text" id="pos-note" placeholder="اختياري" />
                 </div>
               </div>
-
-              <div class="summary-strip">
-                <div class="summary-box">
-                  <small>عدد الأصناف</small>
-                  <strong id="pos-count">0</strong>
-                </div>
-                <div class="summary-box">
-                  <small>الإجمالي المطلوب</small>
-                  <strong id="pos-total" style="color:var(--primary);">0</strong>
-                </div>
-                <div class="summary-box">
-                  <small>المدفوع</small>
-                  <strong id="pos-paid-view" style="color:var(--success);">0</strong>
-                </div>
-                <div class="summary-box">
-                  <small>المتبقي (دين)</small>
-                  <strong id="pos-rem-view" style="color:var(--danger);">0</strong>
-                </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0; padding:12px; background:var(--surface-2); border-radius:10px;">
+                <strong>الإجمالي المطلوب:</strong>
+                <strong id="pos-total" style="font-size:20px; color:var(--primary);">0</strong>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-success" id="pos-print-btn" style="flex:1; padding:12px;">🖨️ طباعة</button>
+                <button class="btn btn-primary" id="pos-add-invoice-btn" style="flex:1; padding:12px;">🧾 إضافة الفاتورة</button>
               </div>
             </div>
           </div>
@@ -545,7 +455,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>المنتج</th>
+                    <th>المادة</th>
                     <th>العدد</th>
                     <th>سعر الوحدة</th>
                     <th>المجموع</th>
@@ -749,7 +659,6 @@
     let cart = [];
     let currentReportPeriod = 'day';
     let currentDebtSide = 'to_me';
-    let posLowOnly = false;
     let salesChart = null;
 
     function loadState() {
@@ -848,23 +757,17 @@
       document.getElementById('sidebar').classList.toggle('open');
     });
 
-    // POS live search + cards + select
-    function renderPosCatalog(keepSelectedId = null) {
+    // POS live search dropdown
+    function renderPosSelect(keepSelectedId = null) {
       const q = (document.getElementById('pos-search')?.value || '').trim().toLowerCase();
       const sel = document.getElementById('pos-item');
-      const catalog = document.getElementById('pos-catalog');
-      if (!sel || !catalog) return;
+      if (!sel) return;
 
       const prev = keepSelectedId ?? Number(sel.value);
-      const matches = state.items.filter(i => {
-        const matchText = i.name.toLowerCase().includes(q);
-        const matchLow = !posLowOnly || Number(i.qty) <= Number(i.min);
-        return matchText && matchLow;
-      });
+      const matches = state.items.filter(i => i.name.toLowerCase().includes(q));
 
       if (!matches.length) {
         sel.innerHTML = '<option value="">لا توجد مادة مطابقة للبحث</option>';
-        catalog.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:18px;">لا توجد مواد مطابقة</div>';
         return;
       }
 
@@ -875,52 +778,11 @@
       if (matches.some(i => i.id === prev)) {
         sel.value = String(prev);
       }
-
-      catalog.innerHTML = matches.map(i => {
-        const out = Number(i.qty) <= 0;
-        const low = !out && Number(i.qty) <= Number(i.min);
-        return `
-          <button type="button" class="pos-item-card ${out ? 'disabled' : ''}" onclick="quickAddToCart(${i.id})" ${out ? 'disabled' : ''}>
-            <div class="pos-item-name">${esc(i.name)}</div>
-            <div class="pos-item-meta">
-              <span>متوفر: ${fmt(i.qty)}</span>
-              <span class="badge ${out || low ? 'badge-low' : 'badge-ok'}">${out ? 'نفد' : (low ? 'ناقص' : 'متاح')}</span>
-            </div>
-            <div class="pos-item-price">${fmt(i.price)}</div>
-          </button>
-        `;
-      }).join('');
     }
 
-    document.getElementById('pos-search')?.addEventListener('input', () => renderPosCatalog());
-    document.getElementById('pos-low-filter-btn')?.addEventListener('click', (e) => {
-      posLowOnly = !posLowOnly;
-      e.currentTarget.className = 'btn btn-sm ' + (posLowOnly ? 'btn-warn' : 'btn-outline');
-      renderPosCatalog();
+    document.getElementById('pos-search')?.addEventListener('input', () => {
+      renderPosSelect();
     });
-
-    function addItemToCart(id, qty) {
-      const item = state.items.find(x => x.id === Number(id));
-      if (!item || qty <= 0) return toast('اختر مادة وكمية صحيحة');
-      if (Number(item.qty) <= 0) return toast('هذه المادة نفدت من المخزون');
-
-      const existing = cart.find(c => c.id === item.id);
-      const nextQty = (existing ? existing.qty : 0) + qty;
-      if (nextQty > Number(item.qty)) return toast(`المتوفر من ${item.name} هو ${item.qty} فقط`);
-
-      if (existing) {
-        existing.qty = nextQty;
-      } else {
-        cart.push({ id: item.id, name: item.name, qty, price: item.price, cost: item.cost });
-      }
-      renderCart();
-      toast(`تمت إضافة ${item.name}`);
-    }
-
-    function quickAddToCart(id) {
-      const qty = Math.max(1, Number(document.getElementById('pos-qty').value || 1));
-      addItemToCart(id, qty);
-    }
 
     // Inventory
     function renderInventory() {
@@ -945,7 +807,7 @@
         `;
       }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد مواد</td></tr>';
 
-      renderPosCatalog();
+      renderPosSelect();
     }
 
     document.getElementById('inv-save-btn').addEventListener('click', () => {
@@ -1008,42 +870,18 @@
     document.getElementById('pos-add-btn').addEventListener('click', () => {
       const id = Number(document.getElementById('pos-item').value);
       const qty = Number(document.getElementById('pos-qty').value || 0);
-      addItemToCart(id, qty);
-    });
+      const item = state.items.find(x => x.id === id);
+      if (!item || qty <= 0) return toast('اختر مادة وكمية صحيحة');
+      if (qty > item.qty) return toast('الكمية المطلوبة أكبر من المتوفر');
 
-    document.getElementById('pos-clear-btn').addEventListener('click', () => {
-      if (!cart.length) return;
-      cart = [];
-      renderCart();
-      toast('تم تفريغ الفاتورة');
-    });
-
-    function syncPaymentSummary(total) {
-      const type = document.getElementById('pos-type').value;
-      const paidInputEl = document.getElementById('pos-paid');
-      let paid = Number(paidInputEl.value || 0);
-      if (type === 'cash') {
-        paid = total;
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        if (existing.qty + qty > item.qty) return toast('تجاوزت الكمية المتوفرة');
+        existing.qty += qty;
       } else {
-        paid = Math.max(0, Math.min(total, paid));
-      }
-      const remaining = Math.max(0, total - paid);
-      document.getElementById('pos-count').textContent = cart.reduce((a, c) => a + c.qty, 0);
-      document.getElementById('pos-total').textContent = fmt(total);
-      document.getElementById('pos-paid-view').textContent = fmt(paid);
-      document.getElementById('pos-rem-view').textContent = fmt(remaining);
-    }
-
-    document.getElementById('pos-type').addEventListener('change', () => {
-      const total = cart.reduce((a, c) => a + c.qty * c.price, 0);
-      if (document.getElementById('pos-type').value === 'cash') {
-        document.getElementById('pos-paid').value = String(total);
+        cart.push({ id: item.id, name: item.name, qty, price: item.price, cost: item.cost });
       }
       renderCart();
-    });
-    document.getElementById('pos-paid').addEventListener('input', () => {
-      const total = cart.reduce((a, c) => a + c.qty * c.price, 0);
-      syncPaymentSummary(total);
     });
 
     function renderCart() {
@@ -1054,56 +892,15 @@
         total += line;
         return `
           <tr>
-            <td><strong>${esc(c.name)}</strong></td>
-            <td>
-              <div class="qty-ctrl">
-                <button type="button" class="btn btn-outline btn-sm" onclick="changeCartQty(${idx}, -1)">-</button>
-                <input type="number" min="1" value="${c.qty}" onchange="setCartQty(${idx}, this.value)" />
-                <button type="button" class="btn btn-outline btn-sm" onclick="changeCartQty(${idx}, 1)">+</button>
-              </div>
-            </td>
+            <td>${esc(c.name)}</td>
+            <td>${c.qty}</td>
             <td>${fmt(c.price)}</td>
-            <td><strong>${fmt(line)}</strong></td>
-            <td><button type="button" class="btn btn-danger btn-sm" onclick="removeCart(${idx})">✕</button></td>
+            <td>${fmt(line)}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="removeCart(${idx})">✕</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">الفاتورة فارغة — اضغط على أي منتج لإضافته</td></tr>';
-
-      if (document.getElementById('pos-type').value === 'cash') {
-        document.getElementById('pos-paid').value = String(total);
-      }
-      syncPaymentSummary(total);
-    }
-
-    function changeCartQty(idx, delta) {
-      const c = cart[idx];
-      if (!c) return;
-      const stockItem = state.items.find(x => x.id === c.id);
-      const next = c.qty + delta;
-      if (next <= 0) {
-        cart.splice(idx, 1);
-      } else if (stockItem && next > Number(stockItem.qty)) {
-        return toast(`الحد الأقصى المتوفر هو ${stockItem.qty}`);
-      } else {
-        c.qty = next;
-      }
-      renderCart();
-    }
-
-    function setCartQty(idx, val) {
-      const c = cart[idx];
-      if (!c) return;
-      const stockItem = state.items.find(x => x.id === c.id);
-      const next = Math.floor(Number(val || 0));
-      if (next <= 0) {
-        cart.splice(idx, 1);
-      } else if (stockItem && next > Number(stockItem.qty)) {
-        c.qty = Number(stockItem.qty);
-        toast(`تم ضبط الكمية على المتوفر: ${stockItem.qty}`);
-      } else {
-        c.qty = next;
-      }
-      renderCart();
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">الفاتورة فارغة</td></tr>';
+      document.getElementById('pos-total').textContent = fmt(total);
     }
 
     function removeCart(idx) {
@@ -1111,8 +908,11 @@
       renderCart();
     }
 
-    document.getElementById('pos-print-btn').addEventListener('click', () => {
-      if (!cart.length) return toast('أضف منتجات إلى الفاتورة أولاً');
+    function saveInvoiceSale() {
+      if (!cart.length) {
+        toast('أضف مواداً إلى الفاتورة أولاً');
+        return null;
+      }
       const type = document.getElementById('pos-type').value;
       const customer = document.getElementById('pos-customer').value.trim() || 'زبون نقدي';
       const paidInput = Number(document.getElementById('pos-paid').value || 0);
@@ -1126,7 +926,7 @@
         if (stockItem) stockItem.qty = Math.max(0, Number(stockItem.qty) - c.qty);
       });
 
-      const paid = type === 'cash' ? total : Math.max(0, Math.min(total, paidInput));
+      const paid = type === 'cash' ? total : Math.min(total, paidInput);
       const remaining = Math.max(0, total - paid);
       const saleId = 'INV-' + Date.now().toString().slice(-6);
       const nowIso = new Date().toISOString();
@@ -1166,7 +966,17 @@
       document.getElementById('pos-paid').value = '0';
       document.getElementById('pos-note').value = '';
       renderAll();
-      openInvoicePrint(sale);
+      return sale;
+    }
+
+    document.getElementById('pos-print-btn').addEventListener('click', () => {
+      const sale = saveInvoiceSale();
+      if (sale) openInvoicePrint(sale);
+    });
+
+    document.getElementById('pos-add-invoice-btn').addEventListener('click', () => {
+      const sale = saveInvoiceSale();
+      if (sale) toast(`تمت إضافة الفاتورة ${sale.id}`);
     });
 
     // Reports
@@ -1467,7 +1277,7 @@
       const rows = (sale.lines || []).map(l => `<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty * l.price)}</td></tr>`).join('');
       showPrintModal('فاتورة ' + sale.id,
         docHeader('فاتورة مبيعات', `رقم: ${sale.id} | الزبون: ${esc(sale.customer)}`) +
-        `<table><thead><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
+        `<table><thead><tr><th>المادة</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
          <p style="margin-top:14px;"><strong>الإجمالي:</strong> ${fmt(sale.total)} | <strong>المدفوع:</strong> ${fmt(sale.paid)} | <strong>المتبقي:</strong> ${fmt(sale.remaining)}</p>`
       );
     }
